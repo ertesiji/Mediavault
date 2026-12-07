@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="MediaVault">
+    <meta name="description" content="Cloud Storage, Media Embed & Asset Manager Platform">
+    <link rel="manifest" id="pwa-manifest">
+    <link rel="apple-touch-icon" href="https://placehold.co/192x192/4f46e5/ffffff?text=MV">
+    <title>MediaVault — Cloud Storage & Media Embed Platform</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-brand-500 selection:text-white transition-colors duration-200 overflow-x-hidden">
+
+    <!-- ==================== SIDEBAR BACKDROP (MOBILE) ==================== -->
+    <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-xs hidden lg:hidden transition-opacity"></div>
+
+    <!-- ==================== APP SHELL (SIDEBAR + MAIN) ==================== -->
+    <div class="min-h-screen flex flex-col lg:flex-row">
+
+        <!-- ==================== SIDEBAR NAVIGATION ==================== -->
+        <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-50 w-72 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col justify-between">
+            <!-- Top Brand & Menu -->
+            <div class="p-5 space-y-6 overflow-y-auto">
+                <!-- Brand Header -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('home'); toggleSidebar(false);">
+                        <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-brand-600 to-purple-500 flex items-center justify-center text-white shadow-lg shadow-brand-500/30 shrink-0">
+                            <i data-lucide="cloud-lightning" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="font-bold text-lg tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-slate-900 to-slate-600 dark:from-white dark:to-slate-400">MediaVault</span>
+                                <span class="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-brand-500/10 text-brand-600 dark:text-brand-400 border border-brand-500/20">PWA</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500">Cloud CDN & Embed</p>
+                        </div>
+                    </div>
+                    <button onclick="toggleSidebar(false)" class="lg:hidden p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- Primary Upload CTA -->
+                <button onclick="openUploadModal(); toggleSidebar(false);" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-700 hover:to-indigo-700 text-white text-sm font-semibold shadow-lg shadow-brand-600/25 flex items-center justify-center gap-2 transition-all active:scale-95">
+                    <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                    <span>Upload Konten Baru</span>
+                </button>
+
+                <!-- Main Menu Links -->
+                <div class="space-y-1">
+                    <p class="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Menu Utama</p>
+                    <button onclick="switchTab('home'); toggleSidebar(false);" id="nav-home" class="nav-btn w-full px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center gap-3 bg-brand-500/10 text-brand-600 dark:bg-brand-500/15 dark:text-brand-400">
+                        <i data-lucide="compass" class="w-4 h-4"></i>
+                        <span>Beranda Display</span>
+                    </button>
+                    <button onclick="switchTab('profile'); toggleSidebar(false);" id="nav-profile" class="nav-btn w-full px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all flex items-center gap-3 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white">
+                        <i data-lucide="user" class="w-4 h-4"></i>
+                        <span>Profil & Galeri</span>
+                    </button>
+                    <button onclick="switchTab('admin'); toggleSidebar(false);" id="nav-admin" class="nav-btn w-full px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all flex items-center gap-3 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white">
+                        <i data-lucide="shield-check" class="w-4 h-4"></i>
+                        <span>Admin Dashboard</span>
+                    </button>
+                </div>
+
+                <!-- Quick Category Shortcuts -->
+                <div class="space-y-1 pt-2 border-t border-slate-100 dark:border-slate-800">
+                    <p class="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Filter Cepat Aset</p>
+                    <button onclick="switchTab('home'); filterMedia('image'); toggleSidebar(false);" class="w-full px-3.5 py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 flex items-center justify-between transition-colors">
+                        <span class="flex items-center gap-2.5"><i data-lucide="image" class="w-4 h-4 text-emerald-500"></i> Gambar & Foto</span>
+                        <span id="side-count-image" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">2</span>
+                    </button>
+                    <button onclick="switchTab('home'); filterMedia('video'); toggleSidebar(false);" class="w-full px-3.5 py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 flex items-center justify-between transition-colors">
+                        <span class="flex items-center gap-2.5"><i data-lucide="video" class="w-4 h-4 text-rose-500"></i> Video & Motion</span>
+                        <span id="side-count-video" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">1</span>
+                    </button>
+                    <button onclick="switchTab('home'); filterMedia('icon'); toggleSidebar(false);" class="w-full px-3.5 py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 flex items-center justify-between transition-colors">
+                        <span class="flex items-center gap-2.5"><i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i> Icon & Vector SVG</span>
+                        <span id="side-count-icon" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">2</span>
+                    </button>
+                    <button onclick="switchTab('home'); filterMedia('file'); toggleSidebar(false);" class="w-full px-3.5 py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 flex items-center justify-between transition-colors">
+                        <span class="flex items-center gap-2.5"><i data-lucide="file-archive" class="w-4 h-4 text-sky-500"></i> File & Dokumen</span>
+                        <span id="side-count-file" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">1</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Sidebar Footer: Storage Meter & PWA Install -->
+            <div class="p-4 border-t border-slate-200 dark:border-slate-800 space-y-3 bg-slate-50/60 dark:bg-slate-950/40">
+                <!-- Mini Storage Widget -->
+                <div class="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-2">
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                            <i data-lucide="hard-drive" class="w-3.5 h-3.5 text-brand-500"></i> Cloud Storage
+                        </span>
+                        <span id="sidebar-storage-text" class="font-mono text-[11px] text-slate-500">68.5 / 500 MB</span>
+                    </div>
+                    <div class="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                        <div id="sidebar-storage-bar" class="bg-gradient-to-r from-brand-500 to-purple-500 h-full rounded-full transition-all duration-500" style="width: 14%"></div>
+                    </div>
+                </div>
+
+                <!-- PWA Install Button -->
+                <button id="pwa-install-btn" onclick="installPWA()" class="w-full py-2.5 px-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 text-xs font-semibold flex items-center justify-center gap-2 transition-all shadow-sm">
+                    <i data-lucide="smartphone" class="w-4 h-4 text-brand-400 dark:text-brand-600"></i>
+                    <span>Install Aplikasi (PWA)</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- ==================== MAIN CONTENT WRAPPER ==================== -->
+        <div class="flex-1 lg:pl-72 flex flex-col min-w-0">
+
+            <!-- Top Header Bar -->
+            <header class="sticky top-0 z-30 min-h-16 backdrop-blur-md bg-white/90 dark:bg-slate-950/90 border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <!-- Hamburger Button for Mobile/Tablet -->
+                    <button onclick="toggleSidebar(true)" class="lg:hidden p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors shrink-0" aria-label="Buka Menu">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                    <div class="min-w-0">
+                        <h2 id="header-page-title" class="font-bold text-sm sm:text-base text-slate-900 dark:text-white truncate">Beranda Display</h2>
+                        <p class="hidden xl:block text-[11px] text-slate-500 truncate">Penyimpanan Aset Digital & Generator HTML Embed</p>
+                    </div>
+                </div>
+
+                <!-- Right Header Controls -->
+                <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+                    <!-- Offline/Online PWA Badge -->
+                    <span id="pwa-status-badge" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 whitespace-nowrap shrink-0">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
+                        <span>Online • PWA Ready</span>
+                    </span>
+
+                    <!-- Dark/Light Theme Toggle -->
+                    <button onclick="toggleTheme()" id="theme-toggle-btn" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-brand-500 dark:hover:border-brand-500 transition-all text-xs font-semibold whitespace-nowrap shrink-0" title="Ganti Tema Gelap / Terang">
+                        <span class="hidden dark:flex items-center gap-1.5 text-amber-400">
+                            <i data-lucide="sun" class="w-4 h-4 shrink-0"></i>
+                            <span class="hidden sm:inline text-slate-200">Terang</span>
+                        </span>
+                        <span class="flex dark:hidden items-center gap-1.5 text-indigo-600">
+                            <i data-lucide="moon" class="w-4 h-4 shrink-0"></i>
+                            <span class="hidden sm:inline text-slate-700">Gelap</span>
+                        </span>
+                    </button>
+
+                    <!-- Quick Upload (Mobile/Header) -->
+                    <button onclick="openUploadModal()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-medium shadow-md shadow-brand-600/20 transition-all active:scale-95 whitespace-nowrap shrink-0">
+                        <i data-lucide="plus" class="w-4 h-4 shrink-0"></i>
+                        <span class="hidden sm:inline">Upload</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- ==================== MAIN CONTAINER ==================== -->
+            <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+                <!-- =========================================================
+                     SECTION 1: BERANDA DISPLAY (HOME)
+                     ========================================================= -->
+                <section id="view-home" class="space-y-8">
+                    <!-- Hero Upload Dropzone -->
+                    <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-50 via-white to-purple-50 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950 border border-slate-200/80 dark:border-slate-800 p-6 sm:p-10 text-center shadow-sm">
+                        <div class="max-w-2xl mx-auto space-y-4 relative z-10">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-brand-500/10 text-brand-600 dark:text-brand-400 border border-brand-500/20">
+                                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> CDN Hosting & HTML Embed Instan
+                            </span>
+                            <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                                Simpan & Bagikan Semua Aset Digital Anda
+                            </h1>
+                            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400">
+                                Upload gambar, video, icon SVG, dan dokumen. Dapatkan Direct Link, HTML Embed <code class="text-xs px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 font-mono">&lt;img&gt;</code>, Markdown, dan BBCode dalam satu klik.
+                            </p>
+                            <div class="pt-2 flex flex-wrap items-center justify-center gap-3">
+                                <button onclick="openUploadModal()" class="px-6 py-3 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-lg shadow-brand-600/25 flex items-center gap-2 transition-all active:scale-95">
+                                    <i data-lucide="upload-cloud" class="w-4 h-4"></i> Mulai Upload File
+                                </button>
+                                <button onclick="switchTab('profile')" class="px-5 py-3 rounded-2xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-sm font-semibold flex items-center gap-2 transition-all">
+                                    <i data-lucide="folder-heart" class="w-4 h-4 text-brand-500"></i> Lihat Galeri Saya
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Filter & Search Bar -->
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                        <div class="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0">
+                            <button onclick="filterMedia('all')" data-cat="all" class="cat-btn active px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-brand-600 text-white transition-all flex items-center gap-1.5 whitespace-nowrap">
+                                Semua
+                            </button>
+                            <button onclick="filterMedia('image')" data-cat="image" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all flex items-center gap-1.5 whitespace-nowrap">
+                                <i data-lucide="image" class="w-3.5 h-3.5 text-emerald-500"></i> Gambar
+                            </button>
+                            <button onclick="filterMedia('video')" data-cat="video" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all flex items-center gap-1.5 whitespace-nowrap">
+                                <i data-lucide="video" class="w-3.5 h-3.5 text-rose-500"></i> Video
+                            </button>
+                            <button onclick="filterMedia('icon')" data-cat="icon" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all flex items-center gap-1.5 whitespace-nowrap">
+                                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-500"></i> Icon & SVG
+                            </button>
+                            <button onclick="filterMedia('file')" data-cat="file" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all flex items-center gap-1.5 whitespace-nowrap">
+                                <i data-lucide="file-archive" class="w-3.5 h-3.5 text-sky-500"></i> File & ZIP
+                            </button>
+                        </div>
+
+                        <div class="relative w-full md:w-64">
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" oninput="handleSearch(this.value)" placeholder="Cari aset atau nama file..." class="w-full pl-9 pr-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs outline-none border border-transparent focus:border-brand-500">
+                        </div>
+                    </div>
+
+                    <!-- Media Grid Section -->
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-lg font-bold flex items-center gap-2">
+                                <i data-lucide="grid" class="w-5 h-5 text-brand-500"></i> Eksplorasi Konten Publik
+                            </h2>
+                            <span id="media-count-label" class="text-xs text-slate-500 dark:text-slate-400 font-medium">Menampilkan 6 aset</span>
+                        </div>
+                        
+                        <div id="home-media-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                            <!-- Cards injected via JS -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     SECTION 2: HALAMAN PROFIL & GALERI PROFIL
+                     ========================================================= -->
+                <section id="view-profile" class="hidden space-y-8">
+                    <!-- Creator Profile Banner Card -->
+                    <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+                        <div class="h-32 sm:h-40 bg-gradient-to-r from-brand-600 via-indigo-600 to-purple-600 relative">
+                            <div class="absolute inset-0 bg-[radial-gradient(#ffffff25_1px,transparent_1px)] [background-size:16px_16px]"></div>
+                        </div>
+                        <div class="px-6 pb-6 sm:px-8 sm:pb-8">
+                            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 -mt-12 sm:-mt-14 relative z-10">
+                                <div class="flex flex-col sm:flex-row sm:items-end gap-4">
+                                    <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-slate-900 border-4 border-white dark:border-slate-900 shadow-xl flex items-center justify-center text-white text-3xl font-extrabold bg-gradient-to-tr from-brand-600 to-purple-500 shrink-0">
+                                        AR
+                                    </div>
+                                    <div class="pb-1">
+                                        <div class="flex items-center gap-2">
+                                            <h1 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">Arjune Studio</h1>
+                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-brand-500/10 text-brand-600 dark:text-brand-400 border border-brand-500/20 flex items-center gap-1">
+                                                <i data-lucide="badge-check" class="w-3 h-3"></i> Pro Creator
+                                            </span>
+                                        </div>
+                                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">@arjunestudio • UI/UX Designer & Digital Asset Creator</p>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center gap-2.5">
+                                    <button onclick="quickCopyProfileLink()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                                        <i data-lucide="share-2" class="w-3.5 h-3.5"></i> Bagikan Profil
+                                    </button>
+                                    <button onclick="openUploadModal()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-md shadow-brand-600/20 transition-all">
+                                        <i data-lucide="upload" class="w-3.5 h-3.5"></i> Upload Aset
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Profile Stats Row -->
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6 pt-6 border-t border-slate-100 dark:border-slate-800">
+                                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-100 dark:border-slate-800/80">
+                                    <span class="text-xs text-slate-500">Total Aset Publik</span>
+                                    <p id="profile-stat-files" class="text-xl font-bold mt-1">6</p>
+                                </div>
+                                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-100 dark:border-slate-800/80">
+                                    <span class="text-xs text-slate-500">Storage Terpakai</span>
+                                    <p id="profile-stat-storage" class="text-xl font-bold mt-1">68.5 MB</p>
+                                </div>
+                                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-100 dark:border-slate-800/80">
+                                    <span class="text-xs text-slate-500">Total Embed Views</span>
+                                    <p class="text-xl font-bold mt-1 text-emerald-500">14.7K</p>
+                                </div>
+                                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-100 dark:border-slate-800/80">
+                                    <span class="text-xs text-slate-500">Status CDN</span>
+                                    <p class="text-xl font-bold mt-1 text-brand-500">Aktif</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Galeri Profil Section -->
+                    <div class="space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                            <div class="flex items-center gap-2 overflow-x-auto">
+                                <button onclick="filterProfileGallery('all')" id="pg-all" class="pg-tab px-4 py-2 rounded-xl text-xs font-semibold bg-brand-600 text-white whitespace-nowrap">Semua Galeri</button>
+                                <button onclick="filterProfileGallery('image')" id="pg-image" class="pg-tab px-4 py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap">Gambar</button>
+                                <button onclick="filterProfileGallery('video')" id="pg-video" class="pg-tab px-4 py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap">Video</button>
+                                <button onclick="filterProfileGallery('icon')" id="pg-icon" class="pg-tab px-4 py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap">Icon Pack</button>
+                            </div>
+                            <button onclick="openUploadModal()" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline flex items-center gap-1 whitespace-nowrap shrink-0">
+                                <i data-lucide="plus" class="w-4 h-4"></i> Tambah ke Galeri
+                            </button>
+                        </div>
+
+                        <!-- Gallery Grid -->
+                        <div id="profile-gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                            <!-- Injected via JS -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     SECTION 3: ADMIN DASHBOARD (SADMIN)
+                     ========================================================= -->
+                <section id="view-admin" class="hidden space-y-6">
+                    <!-- Admin Top Header & Action -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">Super Admin Control Center</h2>
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">CDN Online</span>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-1">Pantau penggunaan storage, trafik embed, dan moderasi seluruh konten secara real-time.</p>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <button onclick="exportAdminReport()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-brand-500"></i> Export Laporan
+                            </button>
+                            <button onclick="openUploadModal()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-md shadow-brand-600/20 transition-all">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Aset
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 4 KPI Cards Row -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+                            <div class="flex items-center justify-between text-slate-500 mb-2">
+                                <span class="text-xs font-medium">Total Aset Tersimpan</span>
+                                <div class="w-8 h-8 rounded-xl bg-brand-500/10 text-brand-500 flex items-center justify-center">
+                                    <i data-lucide="files" class="w-4 h-4"></i>
+                                </div>
+                            </div>
+                            <p id="admin-total-files" class="text-2xl font-extrabold text-slate-900 dark:text-white">6</p>
+                            <span class="text-[11px] text-emerald-500 font-medium">+2 aset minggu ini</span>
+                        </div>
+
+                        <div class="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+                            <div class="flex items-center justify-between text-slate-500 mb-2">
+                                <span class="text-xs font-medium">Storage Terpakai</span>
+                                <div class="w-8 h-8 rounded-xl bg-purple-500/10 text-purple-500 flex items-center justify-center">
+                                    <i data-lucide="hard-drive" class="w-4 h-4"></i>
+                                </div>
+                            </div>
+                            <p id="admin-storage-used" class="text-2xl font-extrabold text-slate-900 dark:text-white">68.5 MB</p>
+                            <span class="text-[11px] text-slate-500 font-medium">Dari kuota 500 MB</span>
+                        </div>
+
+                        <div class="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+                            <div class="flex items-center justify-between text-slate-500 mb-2">
+                                <span class="text-xs font-medium">Bandwidth Embed</span>
+                                <div class="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center">
+                                    <i data-lucide="activity" class="w-4 h-4"></i>
+                                </div>
+                            </div>
+                            <p class="text-2xl font-extrabold text-slate-900 dark:text-white">1.42 GB</p>
+                            <span class="text-[11px] text-emerald-500 font-medium">99.98% Cache Hit</span>
+                        </div>
+
+                        <div class="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+                            <div class="flex items-center justify-between text-slate-500 mb-2">
+                                <span class="text-xs font-medium">Node Server CDN</span>
+                                <div class="w-8 h-8 rounded-xl bg-sky-500/10 text-sky-500 flex items-center justify-center">
+                                    <i data-lucide="server" class="w-4 h-4"></i>
+                                </div>
+                            </div>
+                            <p class="text-2xl font-extrabold text-emerald-500">14 ms</p>
+                            <span class="text-[11px] text-slate-500 font-medium">Jakarta & Singapore Edge</span>
+                        </div>
+                    </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Trafik CDN & Embed Chart (7 Kolom) -->
+                <div class="lg:col-span-7 p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+                        <div>
+                            <h3 class="font-bold text-base">Trafik Embed & Permintaan CDN (7 Hari Terakhir)</h3>
+                            <p class="text-xs text-slate-500">Statistik akses hotlink gambar, streaming video & unduhan</p>
+                        </div>
+                        <div class="flex items-center gap-3 text-xs">
+                            <span class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300"><span class="w-2.5 h-2.5 rounded-sm bg-brand-500"></span> Embed Hits</span>
+                            <span class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-400"></span> Download</span>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Bar Chart -->
+                    <div class="grid grid-cols-7 gap-2 sm:gap-4 items-end h-44 pt-4 px-2 border-b border-slate-100 dark:border-slate-800" id="admin-traffic-chart">
+                        <!-- Chart bars injected via JS -->
+                    </div>
+                    <div class="grid grid-cols-7 gap-2 sm:gap-4 text-center pt-2 text-[11px] font-medium text-slate-500">
+                        <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span>
+                    </div>
+                </div>
+
+                <!-- Distribusi Tipe File & Storage (5 Kolom) -->
+                <div class="lg:col-span-5 p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between space-y-5">
+                    <div>
+                        <h3 class="font-bold text-base">Distribusi Penyimpanan</h3>
+                        <p class="text-xs text-slate-500">Rincian kapasitas berdasarkan kategori aset</p>
+                    </div>
+
+                    <div id="storage-breakdown-list" class="space-y-4">
+                        <!-- Progress bars injected via JS -->
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
+                        <span class="text-slate-500">Kuota Paket Pro: <strong class="text-slate-800 dark:text-slate-200">500 MB</strong></span>
+                        <span class="text-brand-600 dark:text-brand-400 font-semibold">Auto-CDN Active</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- File Management Table & Activity Log -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Tabel Moderasi Konten (8 Kolom) -->
+                <div class="lg:col-span-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col">
+                    <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="font-bold text-base">Manajemen File & Kontrol Moderasi</h2>
+                            <p class="text-xs text-slate-500">Atur visibilitas publik, salin kode embed, atau hapus aset</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="text" oninput="filterAdminTable(this.value)" placeholder="Filter file..." class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs outline-none border border-transparent focus:border-brand-500 w-36 sm:w-44">
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto flex-1">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-500 bg-slate-50/50 dark:bg-slate-950/50">
+                                    <th class="py-3.5 px-5">Preview & Nama File</th>
+                                    <th class="py-3.5 px-3">Tipe</th>
+                                    <th class="py-3.5 px-3">Ukuran</th>
+                                    <th class="py-3.5 px-3">Status</th>
+                                    <th class="py-3.5 px-5 text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-table-body" class="divide-y divide-slate-200 dark:divide-slate-800 text-sm">
+                                <!-- Rows injected via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- System Activity Log (4 Kolom) -->
+                <div class="lg:col-span-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm p-5 flex flex-col">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-bold text-base flex items-center gap-2">
+                            <i data-lucide="history" class="w-4 h-4 text-brand-500"></i> Log Aktivitas Terbaru
+                        </h3>
+                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">Live</span>
+                    </div>
+                    <div id="admin-activity-log" class="space-y-3.5 flex-1 overflow-y-auto max-h-[380px] pr-1">
+                        <!-- Logs injected via JS -->
+                    </div>
+                </div>
+            </div>
+                </section>
+
+            </main>
+        </div> <!-- End Main Content Wrapper -->
+    </div> <!-- End App Shell -->
+
+    <!-- ==================== UPLOAD MODAL ==================== -->
+    <div id="upload-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-lg overflow-hidden shadow-2xl transform transition-all">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800">
+                <h3 class="font-bold text-lg flex items-center gap-2">
+                    <i data-lucide="cloud-upload" class="w-5 h-5 text-brand-500"></i> Upload Konten Baru
+                </h3>
+                <button onclick="closeUploadModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-5">
+                <!-- Drop Area -->
+                <label for="file-input" id="modal-drop-area" class="cursor-pointer flex flex-col items-center justify-center border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-brand-500 dark:hover:border-brand-500 rounded-2xl p-8 text-center bg-slate-50 dark:bg-slate-950/50 transition-all">
+                    <div class="w-12 h-12 rounded-xl bg-brand-500/10 text-brand-500 flex items-center justify-center mb-3">
+                        <i data-lucide="folder-up" class="w-6 h-6"></i>
+                    </div>
+                    <p id="selected-file-name" class="text-sm font-semibold">Pilih file dari perangkat Anda</p>
+                    <p class="text-xs text-slate-500 mt-1">Gambar, Video, Icon SVG, Audio, ZIP, PDF</p>
+                    <input type="file" id="file-input" class="hidden" onchange="handleFileSelect(event)">
+                </label>
+
+                <!-- Metadata Inputs -->
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Judul / Nama Tampilan</label>
+                        <input type="text" id="upload-title" placeholder="Contoh: Banner Promo Ramadhan 2026" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:border-brand-500">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Kategori Aset</label>
+                            <select id="upload-category" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:border-brand-500">
+                                <option value="image">Gambar (Image)</option>
+                                <option value="video">Video</option>
+                                <option value="icon">Icon / SVG</option>
+                                <option value="file">File / Dokumen</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Visibilitas</label>
+                            <select id="upload-visibility" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:border-brand-500">
+                                <option value="Public">Publik (Tampil di Beranda)</option>
+                                <option value="Unlisted">Unlisted (Hanya via Link)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="pt-2 flex justify-end gap-2">
+                    <button onclick="closeUploadModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Batal</button>
+                    <button onclick="processUpload()" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-lg shadow-brand-600/25 flex items-center gap-2">
+                        <i data-lucide="check" class="w-4 h-4"></i> Upload & Generate Link
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== DETAIL, SHARE & EMBED MODAL ==================== -->
+    <div id="embed-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-4xl max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div class="sticky top-0 z-10 flex items-center justify-between px-6 py-4 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+                <div class="flex items-center gap-2.5 truncate pr-4">
+                    <span id="modal-badge-type" class="px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase bg-brand-500/10 text-brand-500">IMAGE</span>
+                    <h3 id="modal-item-title" class="font-bold text-base sm:text-lg truncate">Nama File</h3>
+                </div>
+                <button onclick="closeEmbedModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Left: Media Preview -->
+                <div class="lg:col-span-6 flex flex-col justify-between bg-slate-100 dark:bg-slate-950 rounded-2xl p-4 border border-slate-200 dark:border-slate-800">
+                    <div id="modal-preview-container" class="flex-1 flex items-center justify-center min-h-[240px] max-h-[360px] overflow-hidden rounded-xl">
+                        <!-- Preview element injected dynamically -->
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500">
+                        <span id="modal-item-meta">Ukuran: 2.4 MB • 1920x1080</span>
+                        <button id="modal-download-btn" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold flex items-center gap-1.5 transition-all">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i> Download File
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right: Share Link & HTML Embed Codes -->
+                <div class="lg:col-span-6 space-y-4">
+                    <div>
+                        <h4 class="text-sm font-bold flex items-center gap-1.5 mb-1">
+                            <i data-lucide="share-2" class="w-4 h-4 text-brand-500"></i> Share Link & Kode Embed
+                        </h4>
+                        <p class="text-xs text-slate-500">Salin tautan langsung atau kode HTML untuk dipasang di website/blog Anda.</p>
+                    </div>
+
+                    <!-- 1. Direct Share Link -->
+                    <div class="space-y-1">
+                        <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Direct URL / Share Link</label>
+                        <div class="flex items-center gap-2">
+                            <input type="text" id="code-direct" readonly class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 font-mono text-xs text-slate-700 dark:text-slate-300 outline-none">
+                            <button onclick="copyField('code-direct')" class="px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shrink-0 flex items-center gap-1">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 2. HTML Embed Code -->
+                    <div class="space-y-1">
+                        <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">HTML Embed Tag (&lt;img&gt; / &lt;video&gt; / &lt;a&gt;)</label>
+                        <div class="flex items-start gap-2">
+                            <textarea id="code-html" rows="2" readonly class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 font-mono text-xs text-emerald-600 dark:text-emerald-400 outline-none resize-none"></textarea>
+                            <button onclick="copyField('code-html')" class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-brand-600 hover:text-white text-xs font-semibold shrink-0 flex items-center gap-1 transition-colors">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 3. Markdown Embed -->
+                    <div class="space-y-1">
+                        <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Markdown (GitHub / Notion / Forum)</label>
+                        <div class="flex items-center gap-2">
+                            <input type="text" id="code-markdown" readonly class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 font-mono text-xs text-slate-700 dark:text-slate-300 outline-none">
+                            <button onclick="copyField('code-markdown')" class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-brand-600 hover:text-white text-xs font-semibold shrink-0 flex items-center gap-1 transition-colors">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 4. BBCode -->
+                    <div class="space-y-1">
+                        <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">BBCode Forum</label>
+                        <div class="flex items-center gap-2">
+                            <input type="text" id="code-bbcode" readonly class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 font-mono text-xs text-slate-700 dark:text-slate-300 outline-none">
+                            <button onclick="copyField('code-bbcode')" class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-brand-600 hover:text-white text-xs font-semibold shrink-0 flex items-center gap-1 transition-colors">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 translate-y-20 opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-xl border border-slate-700 dark:border-slate-200 text-xs sm:text-sm font-medium">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 dark:text-emerald-600"></i>
+        <span id="toast-message">Berhasil disalin!</span>
+    </div>
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script>
+        // 1. INITIAL MOCK DATA (Beragam tipe konten: Image, Video, Icon SVG, File)
+        let mediaItems = [
+            {
+                id: 'mv-101',
+                title: 'Cyberpunk Neon Cityscape 4K',
+                fileName: 'neon-cityscape.jpg',
+                type: 'image',
+                size: '3.4 MB',
+                sizeBytes: 3400000,
+                url: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1000&q=80',
+                visibility: 'Public',
+                date: '06 Des 2026',
+                views: 4210
+            },
+            {
+                id: 'mv-102',
+                title: 'Abstract 3D Motion Loop',
+                fileName: 'abstract-loop.mp4',
+                type: 'video',
+                size: '14.8 MB',
+                sizeBytes: 14800000,
+                url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+                visibility: 'Public',
+                date: '05 Des 2026',
+                views: 3190
+            },
+            {
+                id: 'mv-103',
+                title: 'Rocket Launch Vector Icon',
+                fileName: 'rocket-icon.svg',
+                type: 'icon',
+                size: '18 KB',
+                sizeBytes: 18000,
+                svgContent: `<svg viewBox="0 0 120 120" class="w-24 h-24 text-brand-500" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M45 75L25 95M75 45L95 25M60 15C85 15 105 35 105 60C80 60 60 80 60 105C35 105 15 85 15 60C15 35 35 15 60 15Z"/><circle cx="65" cy="55" r="10"/></svg>`,
+                url: 'https://cdn.mediavault.id/icons/rocket-icon.svg',
+                visibility: 'Public',
+                date: '04 Des 2026',
+                views: 2850
+            },
+            {
+                id: 'mv-104',
+                title: 'UI Design System Kit v3.zip',
+                fileName: 'ui-design-system-v3.zip',
+                type: 'file',
+                size: '48.2 MB',
+                sizeBytes: 48200000,
+                url: 'https://cdn.mediavault.id/files/ui-design-system-v3.zip',
+                visibility: 'Public',
+                date: '03 Des 2026',
+                views: 1940
+            },
+            {
+                id: 'mv-105',
+                title: 'Minimalist Workspace Setup',
+                fileName: 'workspace-desk.jpg',
+                type: 'image',
+                size: '2.1 MB',
+                sizeBytes: 2100000,
+                url: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1000&q=80',
+                visibility: 'Public',
+                date: '02 Des 2026',
+                views: 1520
+            },
+            {
+                id: 'mv-106',
+                title: 'Cloud Security Shield Icon',
+                fileName: 'shield-cloud.svg',
+                type: 'icon',
+                size: '12 KB',
+                sizeBytes: 12000,
+                svgContent: `<svg viewBox="0 0 120 120" class="w-24 h-24 text-emerald-500" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M60 15L20 32V60C20 86 37 108 60 115C83 108 100 86 100 60V32L60 15Z"/><path d="M44 62L55 73L78 48"/></svg>`,
+                url: 'https://cdn.mediavault.id/icons/shield-cloud.svg',
+                visibility: 'Public',
+                date: '01 Des 2026',
+                views: 980
+            }
+        ];
+
+        let currentCategory = 'all';
+        let profileCategory = 'all';
+        let currentSearch = '';
+        let uploadedFileBlob = null;
+        let deferredPWAPrompt = null;
+
+        // 2. INITIALIZATION, THEME & PWA SETUP
+        function initPWA() {
+            // Generate Dynamic Web App Manifest
+            const manifest = {
+                name: "MediaVault — Cloud Storage & Media Embed",
+                short_name: "MediaVault",
+                description: "Platform penyimpanan gambar, video, icon SVG, dan file dengan generator HTML embed.",
+                start_url: "./",
+                display: "standalone",
+                background_color: "#020617",
+                theme_color: "#4f46e5",
+                icons: [
+                    {
+                        src: "https://placehold.co/192x192/4f46e5/ffffff.png?text=MV",
+                        sizes: "192x192",
+                        type: "image/png"
+                    },
+                    {
+                        src: "https://placehold.co/512x512/4f46e5/ffffff.png?text=MediaVault",
+                        sizes: "512x512",
+                        type: "image/png"
+                    }
+                ]
+            };
+            const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+            const manifestURL = URL.createObjectURL(manifestBlob);
+            const manifestLink = document.getElementById('pwa-manifest');
+            if (manifestLink) manifestLink.setAttribute('href', manifestURL);
+
+            // Register Inline Service Worker for Offline Caching
+            if ('serviceWorker' in navigator) {
+                const swCode = `
+                    const CACHE_NAME = 'mediavault-pwa-v1';
+                    self.addEventListener('install', (e) => {
+                        self.skipWaiting();
+                    });
+                    self.addEventListener('activate', (e) => {
+                        e.waitUntil(clients.claim());
+                    });
+                    self.addEventListener('fetch', (e) => {
+                        e.respondWith(
+                            fetch(e.request).catch(() => caches.match(e.request))
+                        );
+                    });
+                `;
+                const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                const swURL = URL.createObjectURL(swBlob);
+                navigator.serviceWorker.register(swURL).catch(() => {});
+            }
+
+            // Listen for native PWA install prompt
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredPWAPrompt = e;
+            });
+
+            // Monitor Online/Offline Status
+            const updateNetworkBadge = () => {
+                const badge = document.getElementById('pwa-status-badge');
+                if (!badge) return;
+                if (navigator.onLine) {
+                    badge.className = 'hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20';
+                    badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Online • PWA Ready';
+                } else {
+                    badge.className = 'hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20';
+                    badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Offline Mode';
+                }
+            };
+            window.addEventListener('online', updateNetworkBadge);
+            window.addEventListener('offline', updateNetworkBadge);
+        }
+
+        function installPWA() {
+            if (deferredPWAPrompt) {
+                deferredPWAPrompt.prompt();
+                deferredPWAPrompt.userChoice.then((choice) => {
+                    if (choice.outcome === 'accepted') {
+                        showToast('MediaVault berhasil diinstal ke perangkat!');
+                    }
+                    deferredPWAPrompt = null;
+                });
+            } else {
+                showToast('Gunakan menu browser "Add to Home Screen / Install App" untuk memasang aplikasi.');
+            }
+        }
+
+        function toggleSidebar(open) {
+            const sidebar = document.getElementById('app-sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            if (!sidebar || !backdrop) return;
+
+            if (open) {
+                sidebar.classList.remove('-translate-x-full');
+                backdrop.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                backdrop.classList.add('hidden');
+            }
+        }
+
+        function initTheme() {
+            const savedTheme = localStorage.getItem('mediavault-theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            
+            if (savedTheme === 'light' || (!savedTheme && !prefersDark)) {
+                document.documentElement.classList.remove('dark');
+            } else {
+                document.documentElement.classList.add('dark');
+            }
+        }
+        initTheme();
+        initPWA();
+
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            renderAllViews();
+        });
+
+        function renderAllViews() {
+            renderHomeGrid();
+            renderProfileGallery();
+            renderAdminTable();
+            updateStats();
+        }
+
+        // 3. TAB NAVIGATION
+        function switchTab(tabName) {
+            const titles = {
+                home: 'Beranda Display',
+                profile: 'Profil & Galeri Publik',
+                admin: 'Super Admin Dashboard'
+            };
+            const headerTitle = document.getElementById('header-page-title');
+            if (headerTitle) headerTitle.textContent = titles[tabName] || 'MediaVault';
+
+            ['home', 'profile', 'admin'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.add('hidden');
+                
+                // Sidebar Nav Styling
+                const navBtn = document.getElementById(`nav-${t}`);
+                if (navBtn) {
+                    if (t === tabName) {
+                        navBtn.className = 'nav-btn w-full px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center gap-3 bg-brand-500/10 text-brand-600 dark:bg-brand-500/15 dark:text-brand-400';
+                    } else {
+                        navBtn.className = 'nav-btn w-full px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all flex items-center gap-3 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white';
+                    }
+                }
+            });
+
+            document.getElementById(`view-${tabName}`).classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 4. THEME TOGGLE
+        function toggleTheme() {
+            const htmlEl = document.documentElement;
+            const isDark = htmlEl.classList.toggle('dark');
+            localStorage.setItem('mediavault-theme', isDark ? 'dark' : 'light');
+            showToast(isDark ? 'Mode Gelap diaktifkan' : 'Mode Terang diaktifkan');
+        }
+
+        // 5. RENDER MEDIA CARD HELPER
+        function createMediaCard(item) {
+            let previewHTML = '';
+            let badgeColor = '';
+
+            if (item.type === 'image') {
+                badgeColor = 'bg-emerald-500/90 text-white';
+                previewHTML = `<img src="${item.url}" onerror="this.src='https://placehold.co/600x400/1e293b/94a3b8?text=Image+Preview'" alt="${item.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">`;
+            } else if (item.type === 'video') {
+                badgeColor = 'bg-rose-500/90 text-white';
+                previewHTML = `
+                    <video src="${item.url}" muted loop playsinline preload="metadata"
+                        onmouseover="if(this.readyState >= 2) this.play().catch(() => {})"
+                        onmouseout="this.pause()"
+                        onerror="this.outerHTML='<div class=\\'w-full h-full flex flex-col items-center justify-center bg-slate-900 text-slate-400 gap-2\\'><i data-lucide=\\'film\\' class=\\'w-10 h-10 text-rose-500\\'></i><span class=\\'text-xs font-mono\\'>Video Preview</span></div>'"
+                        class="w-full h-full object-cover"></video>
+                    <div class="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-transparent transition-all pointer-events-none">
+                        <div class="w-10 h-10 rounded-full bg-white/90 text-slate-900 flex items-center justify-center shadow-lg">
+                            <i data-lucide="play" class="w-4 h-4 fill-current ml-0.5"></i>
+                        </div>
+                    </div>`;
+            } else if (item.type === 'icon') {
+                badgeColor = 'bg-amber-500/90 text-white';
+                previewHTML = `
+                    <div class="w-full h-full flex items-center justify-center bg-slate-100 dark:bg-slate-950 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] dark:bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:16px_16px]">
+                        ${item.svgContent || '<i data-lucide="sparkles" class="w-14 h-14 text-amber-500"></i>'}
+                    </div>`;
+            } else {
+                badgeColor = 'bg-sky-500/90 text-white';
+                previewHTML = `
+                    <div class="w-full h-full flex flex-col items-center justify-center bg-slate-100 dark:bg-slate-950 gap-2">
+                        <div class="w-14 h-14 rounded-2xl bg-sky-500/10 text-sky-500 flex items-center justify-center">
+                            <i data-lucide="file-archive" class="w-7 h-7"></i>
+                        </div>
+                        <span class="text-[11px] font-mono text-slate-500 uppercase">${item.fileName.split('.').pop()}</span>
+                    </div>`;
+            }
+
+            return `
+                <div class="group rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-xl hover:border-brand-500/40 transition-all flex flex-col">
+                    <!-- Thumbnail -->
+                    <div onclick="openEmbedModal('${item.id}')" class="relative h-44 w-full overflow-hidden cursor-pointer bg-slate-900">
+                        ${previewHTML}
+                        <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-lg text-[10px] font-bold uppercase tracking-wider backdrop-blur-md ${badgeColor}">
+                            ${item.type}
+                        </span>
+                        <span class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-md bg-black/60 backdrop-blur-sm text-white text-[10px] font-mono">
+                            ${item.size}
+                        </span>
+                    </div>
+
+                    <!-- Card Body -->
+                    <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+                        <div>
+                            <h3 onclick="openEmbedModal('${item.id}')" class="font-semibold text-sm text-slate-900 dark:text-white truncate cursor-pointer hover:text-brand-500 transition-colors" title="${item.title}">
+                                ${item.title}
+                            </h3>
+                            <p class="text-[11px] text-slate-500 font-mono truncate mt-0.5">${item.fileName}</p>
+                        </div>
+
+                        <!-- Quick Actions -->
+                        <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-1.5">
+                            <button onclick="openEmbedModal('${item.id}')" class="flex-1 py-1.5 px-2.5 rounded-xl bg-brand-500/10 hover:bg-brand-600 text-brand-600 dark:text-brand-400 hover:text-white text-xs font-semibold transition-colors flex items-center justify-center gap-1.5">
+                                <i data-lucide="code" class="w-3.5 h-3.5"></i> Embed / Link
+                            </button>
+                            <button onclick="triggerDownload('${item.id}')" class="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-600 text-slate-600 dark:text-slate-300 hover:text-white transition-colors" title="Download">
+                                <i data-lucide="download" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="quickCopyLink('${item.id}')" class="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-brand-600 text-slate-600 dark:text-slate-300 hover:text-white transition-colors" title="Salin Direct Link">
+                                <i data-lucide="link" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 6. RENDER HOME GRID & FILTERS
+        function renderHomeGrid() {
+            const grid = document.getElementById('home-media-grid');
+            const filtered = mediaItems.filter(item => {
+                const matchCat = currentCategory === 'all' || item.type === currentCategory;
+                const matchSearch = item.title.toLowerCase().includes(currentSearch.toLowerCase()) || 
+                                    item.fileName.toLowerCase().includes(currentSearch.toLowerCase());
+                return matchCat && matchSearch && item.visibility === 'Public';
+            });
+
+            document.getElementById('media-count-label').textContent = `Menampilkan ${filtered.length} aset`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full py-16 text-center bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800">
+                        <i data-lucide="folder-search" class="w-12 h-12 text-slate-400 mx-auto mb-3"></i>
+                        <p class="font-semibold text-slate-700 dark:text-slate-300">Tidak ada konten ditemukan</p>
+                        <p class="text-xs text-slate-500 mt-1">Coba ubah kata kunci pencarian atau upload file baru.</p>
+                    </div>`;
+            } else {
+                grid.innerHTML = filtered.map(createMediaCard).join('');
+            }
+            lucide.createIcons();
+        }
+
+        function filterMedia(cat) {
+            currentCategory = cat;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                if (btn.dataset.cat === cat) {
+                    btn.className = 'cat-btn active px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-brand-600 text-white transition-all flex items-center gap-1.5 whitespace-nowrap';
+                } else {
+                    btn.className = 'cat-btn px-3.5 py-1.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all flex items-center gap-1.5 whitespace-nowrap';
+                }
+            });
+            renderHomeGrid();
+        }
+
+        function handleSearch(val) {
+            currentSearch = val;
+            renderHomeGrid();
+        }
+
+        // 7. RENDER PROFILE GALLERY
+        function renderProfileGallery() {
+            const grid = document.getElementById('profile-gallery-grid');
+            const filtered = mediaItems.filter(item => profileCategory === 'all' || item.type === profileCategory);
+            grid.innerHTML = filtered.map(createMediaCard).join('');
+            lucide.createIcons();
+        }
+
+        function filterProfileGallery(cat) {
+            profileCategory = cat;
+            ['all', 'image', 'video', 'icon'].forEach(c => {
+                const btn = document.getElementById(`pg-${c}`);
+                if (btn) {
+                    btn.className = c === cat 
+                        ? 'pg-tab px-4 py-2 rounded-xl text-xs font-semibold bg-brand-600 text-white'
+                        : 'pg-tab px-4 py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800';
+                }
+            });
+            renderProfileGallery();
+        }
+
+        // 8. RENDER ADMIN TABLE & ACTIONS
+        let adminSearchQuery = '';
+        let activityLogs = [
+            { action: 'Upload Aset Baru', detail: 'neon-cityscape.jpg berhasil di-cache ke CDN', time: '2 menit lalu', color: 'bg-emerald-500' },
+            { action: 'Embed Hit Tinggi', detail: 'abstract-loop.mp4 mencapai 3.1K views', time: '18 menit lalu', color: 'bg-brand-500' },
+            { action: 'Pembaruan SSL CDN', detail: 'Sertifikat wildcard *.mediavault.id diperbarui', time: '1 jam lalu', color: 'bg-purple-500' },
+            { action: 'Optimasi SVG', detail: 'rocket-icon.svg dikompresi otomatis (18 KB)', time: '3 jam lalu', color: 'bg-amber-500' }
+        ];
+
+        function addActivityLog(action, detail, color = 'bg-brand-500') {
+            activityLogs.unshift({ action, detail, time: 'Baru saja', color });
+            if (activityLogs.length > 8) activityLogs.pop();
+            renderAdminWidgets();
+        }
+
+        function renderAdminWidgets() {
+            // 1. Render Traffic Chart
+            const chartEl = document.getElementById('admin-traffic-chart');
+            if (chartEl) {
+                const weekData = [
+                    { day: 'Sen', embed: 65, dl: 30, hits: '2.4K' },
+                    { day: 'Sel', embed: 78, dl: 42, hits: '3.1K' },
+                    { day: 'Rab', embed: 54, dl: 28, hits: '1.9K' },
+                    { day: 'Kam', embed: 90, dl: 55, hits: '4.2K' },
+                    { day: 'Jum', embed: 84, dl: 48, hits: '3.8K' },
+                    { day: 'Sab', embed: 70, dl: 35, hits: '2.7K' },
+                    { day: 'Min', embed: 95, dl: 60, hits: '4.6K' }
+                ];
+                chartEl.innerHTML = weekData.map(d => `
+                    <div class="group relative flex flex-col items-center justify-end h-full gap-1 cursor-pointer">
+                        <span class="opacity-0 group-hover:opacity-100 transition-opacity absolute -top-6 text-[10px] font-bold bg-slate-800 text-white px-1.5 py-0.5 rounded pointer-events-none">${d.hits}</span>
+                        <div class="w-full flex items-end justify-center gap-1 h-32">
+                            <div class="w-2.5 sm:w-3.5 rounded-t-md bg-brand-500 group-hover:bg-brand-400 transition-all" style="height: ${d.embed}%"></div>
+                            <div class="w-2.5 sm:w-3.5 rounded-t-md bg-emerald-400 group-hover:bg-emerald-300 transition-all" style="height: ${d.dl}%"></div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // 2. Render Storage Breakdown
+            const breakdownEl = document.getElementById('storage-breakdown-list');
+            if (breakdownEl) {
+                const categories = [
+                    { key: 'image', label: 'Gambar (PNG, JPG, WebP)', color: 'bg-emerald-500' },
+                    { key: 'video', label: 'Video & Motion (MP4)', color: 'bg-rose-500' },
+                    { key: 'icon', label: 'Vector & Icon (SVG)', color: 'bg-amber-500' },
+                    { key: 'file', label: 'Arsip & Dokumen (ZIP, PDF)', color: 'bg-sky-500' }
+                ];
+                const totalBytes = mediaItems.reduce((sum, i) => sum + (i.sizeBytes || 0), 0) || 1;
+
+                breakdownEl.innerHTML = categories.map(cat => {
+                    const catItems = mediaItems.filter(i => i.type === cat.key);
+                    const catBytes = catItems.reduce((sum, i) => sum + (i.sizeBytes || 0), 0);
+                    const pct = Math.max(4, Math.round((catBytes / totalBytes) * 100));
+                    return `
+                        <div class="space-y-1.5">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="font-medium text-slate-700 dark:text-slate-300">${cat.label} (${catItems.length})</span>
+                                <span class="font-mono text-slate-500">${formatBytes(catBytes)}</span>
+                            </div>
+                            <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                                <div class="${cat.color} h-full rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // 3. Render Activity Logs
+            const logEl = document.getElementById('admin-activity-log');
+            if (logEl) {
+                logEl.innerHTML = activityLogs.map(log => `
+                    <div class="flex items-start gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-100 dark:border-slate-800/80">
+                        <span class="w-2 h-2 rounded-full ${log.color} mt-1.5 shrink-0"></span>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <p class="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">${log.action}</p>
+                                <span class="text-[10px] text-slate-400 shrink-0">${log.time}</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 truncate mt-0.5">${log.detail}</p>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function filterAdminTable(val) {
+            adminSearchQuery = val.toLowerCase();
+            renderAdminTable();
+        }
+
+        function exportAdminReport() {
+            showToast('Laporan analitik CSV berhasil diunduh!');
+            addActivityLog('Export Laporan', 'Super Admin mengunduh rekap aset & bandwidth', 'bg-purple-500');
+        }
+
+        function renderAdminTable() {
+            renderAdminWidgets();
+            const tbody = document.getElementById('admin-table-body');
+            const filteredAdmin = mediaItems.filter(item => 
+                item.title.toLowerCase().includes(adminSearchQuery) || 
+                item.fileName.toLowerCase().includes(adminSearchQuery) ||
+                item.type.toLowerCase().includes(adminSearchQuery)
+            );
+
+            tbody.innerHTML = filteredAdmin.map(item => `
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+                    <td class="py-3.5 px-5">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center overflow-hidden shrink-0">
+                                ${item.type === 'image' 
+                                    ? `<img src="${item.url}" class="w-full h-full object-cover">` 
+                                    : `<i data-lucide="${item.type === 'video' ? 'video' : item.type === 'icon' ? 'sparkles' : 'file'}" class="w-5 h-5 text-brand-500"></i>`}
+                            </div>
+                            <div class="min-w-0">
+                                <p class="font-semibold text-slate-900 dark:text-white truncate max-w-[180px]">${item.title}</p>
+                                <p class="text-xs font-mono text-slate-500 truncate max-w-[180px]">${item.fileName}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="py-3.5 px-3">
+                        <span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold uppercase bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">${item.type}</span>
+                    </td>
+                    <td class="py-3.5 px-3 font-mono text-xs text-slate-600 dark:text-slate-400">${item.size}</td>
+                    <td class="py-3.5 px-3">
+                        <button onclick="toggleVisibility('${item.id}')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold flex items-center gap-1 ${item.visibility === 'Public' ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' : 'bg-amber-500/10 text-amber-600 dark:text-amber-400'}">
+                            <span class="w-1.5 h-1.5 rounded-full ${item.visibility === 'Public' ? 'bg-emerald-500' : 'bg-amber-500'}"></span>
+                            ${item.visibility}
+                        </button>
+                    </td>
+                    <td class="py-3.5 px-5 text-right">
+                        <div class="flex items-center justify-end gap-1">
+                            <button onclick="openEmbedModal('${item.id}')" class="p-2 rounded-lg text-slate-500 hover:text-brand-600 hover:bg-brand-500/10 transition-colors" title="Embed & Detail">
+                                <i data-lucide="code" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="triggerDownload('${item.id}')" class="p-2 rounded-lg text-slate-500 hover:text-emerald-600 hover:bg-emerald-500/10 transition-colors" title="Download">
+                                <i data-lucide="download" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="deleteItem('${item.id}')" class="p-2 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-500/10 transition-colors" title="Hapus File">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function toggleVisibility(id) {
+            const item = mediaItems.find(m => m.id === id);
+            if (item) {
+                item.visibility = item.visibility === 'Public' ? 'Unlisted' : 'Public';
+                addActivityLog('Ubah Visibilitas', `${item.fileName} diubah ke ${item.visibility}`, 'bg-amber-500');
+                renderAllViews();
+                showToast(`Status diubah menjadi ${item.visibility}`);
+            }
+        }
+
+        function deleteItem(id) {
+            const target = mediaItems.find(m => m.id === id);
+            mediaItems = mediaItems.filter(m => m.id !== id);
+            if (target) {
+                addActivityLog('Hapus Konten', `${target.fileName} dihapus permanen dari storage`, 'bg-rose-500');
+            }
+            renderAllViews();
+            showToast('File berhasil dihapus dari server!');
+        }
+
+        function updateStats() {
+            const totalCount = mediaItems.length;
+            const totalBytes = mediaItems.reduce((acc, item) => acc + (item.sizeBytes || 0), 0);
+            const totalMBNum = (totalBytes / (1024 * 1024));
+            const totalMB = totalMBNum.toFixed(1) + ' MB';
+            const usagePct = Math.min(100, Math.max(4, Math.round((totalMBNum / 500) * 100)));
+
+            const adminTotalEl = document.getElementById('admin-total-files');
+            const adminStorageEl = document.getElementById('admin-storage-used');
+            const profileFilesEl = document.getElementById('profile-stat-files');
+            const profileStorageEl = document.getElementById('profile-stat-storage');
+
+            if (adminTotalEl) adminTotalEl.textContent = totalCount;
+            if (adminStorageEl) adminStorageEl.textContent = totalMB;
+            if (profileFilesEl) profileFilesEl.textContent = totalCount;
+            if (profileStorageEl) profileStorageEl.textContent = totalMB;
+
+            // Update Sidebar Storage & Category Counters
+            const sideStorageText = document.getElementById('sidebar-storage-text');
+            const sideStorageBar = document.getElementById('sidebar-storage-bar');
+            if (sideStorageText) sideStorageText.textContent = `${totalMBNum.toFixed(1)} / 500 MB`;
+            if (sideStorageBar) sideStorageBar.style.width = `${usagePct}%`;
+
+            ['image', 'video', 'icon', 'file'].forEach(cat => {
+                const el = document.getElementById(`side-count-${cat}`);
+                if (el) el.textContent = mediaItems.filter(i => i.type === cat).length;
+            });
+        }
+
+        // 9. UPLOAD WORKFLOW (Real Local File Reader + Object URL)
+        function openUploadModal() {
+            const modal = document.getElementById('upload-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeUploadModal() {
+            const modal = document.getElementById('upload-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            uploadedFileBlob = null;
+            document.getElementById('selected-file-name').textContent = 'Pilih file dari perangkat Anda';
+            document.getElementById('upload-title').value = '';
+        }
+
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            uploadedFileBlob = file;
+            document.getElementById('selected-file-name').textContent = `${file.name} (${formatBytes(file.size)})`;
+            
+            // Auto-fill title
+            const cleanName = file.name.replace(/\.[^/.]+$/, "").replace(/[-_]/g, " ");
+            document.getElementById('upload-title').value = cleanName.charAt(0).toUpperCase() + cleanName.slice(1);
+
+            // Auto-detect category
+            const catSelect = document.getElementById('upload-category');
+            if (file.type === 'image/svg+xml' || file.name.endsWith('.svg')) {
+                catSelect.value = 'icon';
+            } else if (file.type.startsWith('image/')) {
+                catSelect.value = 'image';
+            } else if (file.type.startsWith('video/')) {
+                catSelect.value = 'video';
+            } else {
+                catSelect.value = 'file';
+            }
+        }
+
+        function processUpload() {
+            const titleInput = document.getElementById('upload-title').value.trim();
+            const category = document.getElementById('upload-category').value;
+            const visibility = document.getElementById('upload-visibility').value;
+
+            let fileUrl = '';
+            let fileName = '';
+            let fileSize = '1.2 MB';
+            let sizeBytes = 1200000;
+
+            if (uploadedFileBlob) {
+                fileUrl = URL.createObjectURL(uploadedFileBlob);
+                fileName = uploadedFileBlob.name;
+                fileSize = formatBytes(uploadedFileBlob.size);
+                sizeBytes = uploadedFileBlob.size;
+            } else {
+                // Fallback jika user klik upload tanpa memilih file lokal
+                fileName = (titleInput || 'aset-baru').toLowerCase().replace(/\s+/g, '-') + (category === 'video' ? '.mp4' : category === 'icon' ? '.svg' : category === 'file' ? '.zip' : '.png');
+                if (category === 'image') {
+                    fileUrl = 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=1000&q=80';
+                } else if (category === 'video') {
+                    fileUrl = 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4';
+                } else {
+                    fileUrl = `https://cdn.mediavault.id/${category}s/${fileName}`;
+                }
+            }
+
+            const newItem = {
+                id: 'mv-' + Date.now(),
+                title: titleInput || fileName,
+                fileName: fileName,
+                type: category,
+                size: fileSize,
+                sizeBytes: sizeBytes,
+                url: fileUrl,
+                visibility: visibility,
+                date: '06 Des 2026',
+                views: 1
+            };
+
+            mediaItems.unshift(newItem);
+            renderAllViews();
+            closeUploadModal();
+            showToast('File berhasil diupload! Membuka kode embed...');
+            setTimeout(() => openEmbedModal(newItem.id), 400);
+        }
+
+        // 10. DETAIL, EMBED GENERATOR & DOWNLOAD MODAL
+        function openEmbedModal(id) {
+            const item = mediaItems.find(m => m.id === id);
+            if (!item) return;
+
+            document.getElementById('modal-badge-type').textContent = item.type;
+            document.getElementById('modal-item-title').textContent = item.title;
+            document.getElementById('modal-item-meta').textContent = `File: ${item.fileName} • Ukuran: ${item.size}`;
+
+            // Render Preview inside modal
+            const container = document.getElementById('modal-preview-container');
+            if (item.type === 'image') {
+                container.innerHTML = `<img src="${item.url}" alt="${item.title}" class="max-h-[340px] w-auto rounded-lg object-contain shadow-md">`;
+            } else if (item.type === 'video') {
+                container.innerHTML = `
+                    <video src="${item.url}" controls playsinline preload="metadata"
+                        onloadeddata="this.play().catch(() => {})"
+                        onerror="this.outerHTML='<div class=\\'text-center p-6 space-y-2\\'><div class=\\'w-14 h-14 rounded-2xl bg-rose-500/10 text-rose-500 flex items-center justify-center mx-auto\\'><i data-lucide=\\'video-off\\' class=\\'w-7 h-7\\'></i></div><p class=\\'text-xs text-slate-500\\'>Pratinjau video tidak tersedia untuk URL simulasi ini.</p></div>'"
+                        class="max-h-[340px] w-full rounded-lg shadow-md"></video>`;
+            } else if (item.type === 'icon') {
+                container.innerHTML = item.svgContent 
+                    ? `<div class="p-8">${item.svgContent}</div>` 
+                    : `<img src="${item.url}" class="w-32 h-32 object-contain">`;
+            } else {
+                container.innerHTML = `
+                    <div class="text-center p-6 space-y-2">
+                        <div class="w-16 h-16 rounded-2xl bg-sky-500/10 text-sky-500 flex items-center justify-center mx-auto">
+                            <i data-lucide="file-archive" class="w-8 h-8"></i>
+                        </div>
+                        <p class="font-mono text-xs text-slate-500">${item.fileName}</p>
+                    </div>`;
+            }
+
+            // Generate Embed Codes
+            const publicUrl = item.url.startsWith('blob:') ? `https://cdn.mediavault.id/s/${item.id}/${item.fileName}` : item.url;
+            let htmlTag = '';
+            if (item.type === 'image' || item.type === 'icon') {
+                htmlTag = `<img src="${publicUrl}" alt="${item.title}" loading="lazy" />`;
+            } else if (item.type === 'video') {
+                htmlTag = `<video src="${publicUrl}" controls width="100%" preload="metadata"></video>`;
+            } else {
+                htmlTag = `<a href="${publicUrl}" download="${item.fileName}">Download ${item.title} (${item.size})</a>`;
+            }
+
+            document.getElementById('code-direct').value = publicUrl;
+            document.getElementById('code-html').value = htmlTag;
+            document.getElementById('code-markdown').value = item.type === 'image' || item.type === 'icon' 
+                ? `![${item.title}](${publicUrl})` 
+                : `[Download ${item.title}](${publicUrl})`;
+            document.getElementById('code-bbcode').value = item.type === 'image' 
+                ? `[img]${publicUrl}[/img]` 
+                : `[url=${publicUrl}]${item.title}[/url]`;
+
+            // Bind Download Button
+            document.getElementById('modal-download-btn').onclick = () => triggerDownload(item.id);
+
+            const modal = document.getElementById('embed-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeEmbedModal() {
+            const modal = document.getElementById('embed-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            // Stop video if playing
+            document.getElementById('modal-preview-container').innerHTML = '';
+        }
+
+        // 11. CLIPBOARD & DOWNLOAD HELPERS
+        function copyField(elementId) {
+            const el = document.getElementById(elementId);
+            el.select();
+            el.setSelectionRange(0, 99999);
+            document.execCommand('copy');
+            showToast('Kode berhasil disalin ke clipboard!');
+        }
+
+        function quickCopyLink(id) {
+            const item = mediaItems.find(m => m.id === id);
+            if (!item) return;
+            const tempInput = document.createElement('input');
+            tempInput.value = item.url.startsWith('blob:') ? `https://cdn.mediavault.id/s/${item.id}/${item.fileName}` : item.url;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast('Direct share link disalin!');
+        }
+
+        function quickCopyProfileLink() {
+            const tempInput = document.createElement('input');
+            tempInput.value = 'https://mediavault.id/@arjunestudio';
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast('Link profil kreator disalin!');
+        }
+
+        function triggerDownload(id) {
+            const item = mediaItems.find(m => m.id === id);
+            if (!item) return;
+
+            const a = document.createElement('a');
+            a.href = item.url;
+            a.download = item.fileName;
+            a.target = '_blank';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            showToast(`Mengunduh ${item.fileName}...`);
+        }
+
+        function formatBytes(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2800);
+        }
+    </script>
+</body>
+</html>
